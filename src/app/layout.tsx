@@ -8,12 +8,41 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const URL_BASE_ERP =
+  process.env.NEXT_PUBLIC_ERP_URL || "https://pablobejas-erp.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(URL_BASE_ERP),
   title: "Pablo Bejas | ERP Privado",
   description: "Sistema Integral de Gestión de Clientes, Presupuestos, Proyectos y Agenda Comercial.",
   robots: {
     index: false,
     follow: false,
+  },
+  icons: {
+    icon: [{ url: "/isotipo-robot.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "Pablo Bejas | ERP Privado",
+    description: "Sistema Integral de Gestión de Clientes, Presupuestos, Proyectos y Agenda Comercial.",
+    type: "website",
+    locale: "es_AR",
+    images: [
+      {
+        url: "/RoboLogo.png",
+        width: 1200,
+        height: 630,
+        alt: "Pablo Bejas | ERP Privado",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pablo Bejas | ERP Privado",
+    description: "Sistema Integral de Gestión de Clientes, Presupuestos, Proyectos y Agenda Comercial.",
+    images: ["/RoboLogo.png"],
   },
 };
 
