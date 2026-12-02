@@ -492,6 +492,45 @@ export function TabConversacionesChatbot({
                         </div>
                       )}
 
+                      {(relevamiento.ProblemaOperativo ||
+                        relevamiento.RolesUsuarios ||
+                        (relevamiento.ModulosCriticos && relevamiento.ModulosCriticos.length > 0) ||
+                        relevamiento.PlazoObjetivo) && (
+                        <div className="rounded-xl border border-purple-500/25 bg-purple-500/5 p-3 space-y-2">
+                          <span className="text-[10px] font-mono uppercase text-purple-300 font-bold block">
+                            Brief Técnico — Sistema a Medida
+                          </span>
+                          {relevamiento.ProblemaOperativo && (
+                            <div>
+                              <span className="text-[10px] text-neutral-400 block">Desafío operativo</span>
+                              <p className="text-neutral-200">{relevamiento.ProblemaOperativo}</p>
+                            </div>
+                          )}
+                          {relevamiento.RolesUsuarios && (
+                            <div>
+                              <span className="text-[10px] text-neutral-400 block">Roles / Usuarios</span>
+                              <p className="text-neutral-200">{relevamiento.RolesUsuarios}</p>
+                            </div>
+                          )}
+                          {relevamiento.ModulosCriticos && relevamiento.ModulosCriticos.length > 0 && (
+                            <div>
+                              <span className="text-[10px] text-neutral-400 block mb-1">Módulos clave</span>
+                              <ul className="space-y-0.5 text-neutral-200 list-disc pl-4">
+                                {relevamiento.ModulosCriticos.map((m, idx) => (
+                                  <li key={`mod-${idx}`}>{m}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {relevamiento.PlazoObjetivo && (
+                            <div>
+                              <span className="text-[10px] text-neutral-400 block">Plazo objetivo</span>
+                              <p className="text-neutral-200">{relevamiento.PlazoObjetivo}</p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {relevamiento.Alcances && relevamiento.Alcances.length > 0 && (
                         <div className="rounded-xl border border-sky-500/25 bg-sky-500/5 p-3">
                           <span className="text-[10px] font-mono uppercase text-sky-300 font-bold block mb-1.5">

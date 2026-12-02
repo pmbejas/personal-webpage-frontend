@@ -69,6 +69,10 @@ export interface RelevamientoChatbotParsed {
   RequiereSistemaAMedida?: boolean;
   AdicionalesSolicitadosClaves?: string[];
   FuncionalidadesComplejasDetectadas?: string[];
+  ProblemaOperativo?: string | null;
+  RolesUsuarios?: string | null;
+  ModulosCriticos?: string[];
+  PlazoObjetivo?: string | null;
   Alcances?: string[];
   Limites?: string[];
   FueraDeAlcance?: string[];
