@@ -118,7 +118,7 @@ export default function AsistenteIaPage() {
             {configuracion?.habilitado ? "Activo" : "Pausado"}
           </p>
           <p className="text-[11px] font-mono text-sky-300 truncate mt-0.5">
-            {configuracion?.modeloActivo ?? "gemini-2.5-flash"}
+            {configuracion?.modeloActivo ?? "gemini-3.5-flash-lite"}
           </p>
         </div>
       </div>

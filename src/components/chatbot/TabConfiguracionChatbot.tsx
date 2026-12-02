@@ -26,7 +26,7 @@ export function TabConfiguracionChatbot({
 }: PropiedadesTabConfiguracion) {
   const [formulario, setFormulario] = useState<ActualizarConfiguracionChatbotRequest>({
     habilitado: true,
-    modeloActivo: "gemini-2.5-flash",
+    modeloActivo: "gemini-3.5-flash-lite",
     promptSistemaBase: "",
     temperatura: 0.3,
     limiteMensajesPorSesion: 25,
