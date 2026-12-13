@@ -44,7 +44,7 @@ const ELEMENTOS_MENU: ElementoNavegacion[] = [
   { nombre: "Configuración", ruta: "/configuracion", icono: Settings },
 ];
 
-const URL_WEB_PUBLICA = "https://pablobejas.vercel.app";
+const URL_WEB_PUBLICA = "https://pablobejasdev.com.ar";
 
 export function ShellAdmin({ children }: { children: React.ReactNode }) {
   const [menuMovilAbierto, setMenuMovilAbierto] = useState<boolean>(false);

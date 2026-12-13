@@ -39,7 +39,7 @@ export default function ConfiguracionPage() {
     numeroWhatsApp: "5493814636143",
     nombreEmisor: "Pablo Bejas",
     emailNotificaciones: "pablobejas@gmail.com",
-    urlWebPublica: "https://pablobejas.vercel.app",
+    urlWebPublica: "https://pablobejasdev.com.ar",
   });
 
   const cargarTodo = useCallback(async () => {
@@ -268,7 +268,7 @@ export default function ConfiguracionPage() {
                   maxLength={300}
                   value={formulario.urlWebPublica}
                   onChange={(e) => setFormulario({ ...formulario, urlWebPublica: e.target.value })}
-                  placeholder="https://pablobejas.vercel.app"
+                  placeholder="https://pablobejasdev.com.ar"
                   className={`${CLASE_INPUT} font-mono`}
                 />
               </div>

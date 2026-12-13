@@ -168,7 +168,7 @@ export default function PaginaLogin() {
         {/* Enlace de regreso al sitio web comercial */}
         <div className="text-center mt-5">
           <a
-            href="https://pablobejas.vercel.app"
+            href="https://pablobejasdev.com.ar"
             target="_blank"
             rel="noopener noreferrer"
             className="text-xs font-mono text-neutral-500 hover:text-sky-400 transition-colors"
