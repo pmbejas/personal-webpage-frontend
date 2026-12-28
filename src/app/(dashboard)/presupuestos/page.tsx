@@ -432,17 +432,18 @@ function PresupuestosContenido() {
     if (!adicional) return;
 
     const nuevoItemAdicional: PresupuestoItemManualDto = {
-      tipoItem: 3, // Adicional
+      tipoItem: adicional.esRecurrente ? 4 : 3, // 4: AbonoMensual, 3: Adicional
       concepto: adicional.nombre,
       precioUnitario: adicional.precio,
       cantidad: 1,
-      diasAdicionales: adicional.diasEntregaExtra || 0,
+      diasAdicionales: adicional.esRecurrente ? 0 : adicional.diasEntregaExtra || 0,
       detalle: adicional.descripcionComercial,
     };
 
     setFormConstructor((prev) => ({
       ...prev,
-      tiempoEntregaDias: prev.tiempoEntregaDias + (adicional.diasEntregaExtra || 0),
+      tiempoEntregaDias:
+        prev.tiempoEntregaDias + (adicional.esRecurrente ? 0 : adicional.diasEntregaExtra || 0),
       items: [...prev.items, nuevoItemAdicional],
     }));
 
@@ -586,12 +587,14 @@ function PresupuestosContenido() {
     });
   };
 
-  // Cálculos reactivos de montos y descuentos
+  // Cálculos reactivos de montos y descuentos (excluyendo abonos mensuales recurrentes tipoItem === 4)
   const subtotalCalculado = useMemo(() => {
-    return formConstructor.items.reduce(
-      (acc, item) => acc + (item.precioUnitario || 0) * (item.cantidad || 1),
-      0
-    );
+    return formConstructor.items
+      .filter((item) => item.tipoItem !== 4)
+      .reduce(
+        (acc, item) => acc + (item.precioUnitario || 0) * (item.cantidad || 1),
+        0
+      );
   }, [formConstructor.items]);
 
   const montoDescuentoCalculado = useMemo(() => {
@@ -1121,9 +1124,11 @@ function PresupuestosContenido() {
                           <td className="p-2.5 text-center text-neutral-300">{item.cantidad}</td>
                           <td className="p-2.5 text-right text-neutral-300 whitespace-nowrap">
                             ${item.precioUnitario.toLocaleString("es-AR")}
+                            {item.tipoItem === 4 ? "/mes" : ""}
                           </td>
                           <td className="p-2.5 text-right font-bold text-white whitespace-nowrap">
                             ${item.subtotal.toLocaleString("es-AR")}
+                            {item.tipoItem === 4 ? "/mes" : ""}
                           </td>
                         </tr>
                       ))}
@@ -1154,6 +1159,18 @@ function PresupuestosContenido() {
                     ${presupuestoSeleccionado.montoSenaSugerida.toLocaleString("es-AR")} ARS
                   </span>
                 </div>
+
+                {Boolean(
+                  presupuestoSeleccionado.abonoMensualOpcional &&
+                    presupuestoSeleccionado.abonoMensualOpcional > 0
+                ) && (
+                  <div className="flex justify-between text-xs text-amber-300 pt-1">
+                    <span>Mantenimiento mensual (opcional):</span>
+                    <span className="font-semibold">
+                      ${presupuestoSeleccionado.abonoMensualOpcional!.toLocaleString("es-AR")} ARS / mes
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex justify-between text-[11px] text-neutral-400 pt-1">
                   <span>Plazo estimado de entrega:</span>
@@ -1658,6 +1675,8 @@ function PresupuestosContenido() {
                                   ? "Producto Principal"
                                   : item.tipoItem === 2
                                   ? "Sección Extra"
+                                  : item.tipoItem === 4
+                                  ? "Abono Mensual"
                                   : "Agregado"}
                               </span>
                             </div>

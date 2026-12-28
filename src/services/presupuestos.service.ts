@@ -13,6 +13,7 @@ export interface PresupuestoListadoAdminDto {
   montoDescuento: number;
   totalPresupuestado: number;
   montoSenaSugerida: number;
+  abonoMensualOpcional?: number;
   moneda: string;
   promocionAplicada?: string | null;
   fechaCreacion: string;
@@ -32,7 +33,7 @@ export interface ClienteDetalleDto {
 
 export interface PresupuestoItemDetalleDto {
   id: string;
-  tipoItem: number; // 1: ServicioBase, 2: SeccionExtra, 3: Adicional
+  tipoItem: number; // 1: ServicioBase, 2: SeccionExtra, 3: Adicional, 4: AbonoMensual
   concepto: string;
   detalle?: string | null;
   precioUnitario: number;
@@ -59,6 +60,7 @@ export interface PresupuestoDetalleAdminDto {
   montoDescuento: number;
   totalPresupuestado: number;
   montoSenaSugerida: number;
+  abonoMensualOpcional?: number;
   moneda: string;
   hashFirmaPdf?: string | null;
   cliente: ClienteDetalleDto;
@@ -92,7 +94,7 @@ export interface FiltrosPresupuestosDto {
 }
 
 export interface PresupuestoItemManualDto {
-  tipoItem: number; // 1: ServicioBase, 2: SeccionExtra, 3: Adicional
+  tipoItem: number; // 1: ServicioBase, 2: SeccionExtra, 3: Adicional, 4: AbonoMensual
   concepto: string;
   precioUnitario: number;
   cantidad: number;
