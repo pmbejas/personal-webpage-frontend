@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import {
   servicioCatalogo,
   ServicioBaseAdmin,
+  CrearServicioBaseDto,
   ActualizarServicioBaseDto,
   AdicionalAdmin,
   CrearAdicionalDto,
@@ -32,6 +33,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { CabeceraPaginaAdmin } from "@/components/layout/CabeceraPaginaAdmin";
+import { ContenidoHtmlComercial } from "@/components/ui/ContenidoHtmlComercial";
+import { EditorTextoEnriquecidoBasico } from "@/components/ui/EditorTextoEnriquecidoBasico";
+import { extraerTextoPlanoComercial } from "@/utils/formatoComercialHtml";
 
 export default function PaginaCatalogoAdmin() {
   const [pestanaActiva, setPestanaActiva] = useState<"servicios" | "adicionales">("servicios");
@@ -44,6 +48,23 @@ export default function PaginaCatalogoAdmin() {
   const [servicioEnEdicion, setServicioEnEdicion] = useState<ServicioBaseAdmin | null>(null);
   const [formularioServicio, setFormularioServicio] = useState<ActualizarServicioBaseDto | null>(null);
   const [guardandoServicio, setGuardandoServicio] = useState<boolean>(false);
+
+  // Modal Crear Nuevo Servicio Base
+  const [modalNuevoServicioAbierto, setModalNuevoServicioAbierto] = useState<boolean>(false);
+  const [guardandoNuevoServicio, setGuardandoNuevoServicio] = useState<boolean>(false);
+  const [formNuevoServicio, setFormNuevoServicio] = useState<CrearServicioBaseDto>({
+    clave: "",
+    nombre: "",
+    descripcionComercial: "",
+    descripcionPresupuesto: "",
+    precioBase: 600000,
+    diasEntregaBase: 10,
+    seccionesIncluidas: 6,
+    permiteSeccionesExtra: true,
+    precioSeccionExtra: 30000,
+    diasPorSeccionExtra: 1,
+    ordenVisualizacion: 9,
+  });
 
   // Modal Matriz de Compatibilidades por Producto
   const [servicioParaCompatibilidades, setServicioParaCompatibilidades] = useState<ServicioBaseAdmin | null>(null);
@@ -149,6 +170,11 @@ export default function PaginaCatalogoAdmin() {
     e.preventDefault();
     if (!servicioEnEdicion || !formularioServicio) return;
 
+    if (!extraerTextoPlanoComercial(formularioServicio.descripcionComercial).trim()) {
+      toast.error("La descripción comercial debe incluir contenido visible.");
+      return;
+    }
+
     setGuardandoServicio(true);
     try {
       await servicioCatalogo.actualizarServicio(servicioEnEdicion.id, formularioServicio);
@@ -160,6 +186,47 @@ export default function PaginaCatalogoAdmin() {
       toast.error(mensaje);
     } finally {
       setGuardandoServicio(false);
+    }
+  };
+
+  const manejarCrearServicioBase = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formNuevoServicio.clave.trim() || !formNuevoServicio.nombre.trim()) {
+      toast.error("La clave y el nombre comercial son obligatorios.");
+      return;
+    }
+    if (!extraerTextoPlanoComercial(formNuevoServicio.descripcionComercial).trim()) {
+      toast.error("La descripción comercial debe incluir contenido visible.");
+      return;
+    }
+
+    setGuardandoNuevoServicio(true);
+    try {
+      await servicioCatalogo.crearServicio({
+        ...formNuevoServicio,
+        clave: formNuevoServicio.clave.trim().toLowerCase(),
+      });
+      toast.success("Servicio base creado correctamente y cotizador revalidado.");
+      setModalNuevoServicioAbierto(false);
+      setFormNuevoServicio({
+        clave: "",
+        nombre: "",
+        descripcionComercial: "",
+        descripcionPresupuesto: "",
+        precioBase: 600000,
+        diasEntregaBase: 10,
+        seccionesIncluidas: 6,
+        permiteSeccionesExtra: true,
+        precioSeccionExtra: 30000,
+        diasPorSeccionExtra: 1,
+        ordenVisualizacion: servicios.length + 1,
+      });
+      await cargarServicios();
+    } catch (error: unknown) {
+      const mensaje = error instanceof Error ? error.message : "Error al crear el servicio base.";
+      toast.error(mensaje);
+    } finally {
+      setGuardandoNuevoServicio(false);
     }
   };
 
@@ -331,7 +398,21 @@ export default function PaginaCatalogoAdmin() {
               <Plus className="w-3.5 h-3.5" />
               <span>Nuevo Adicional</span>
             </button>
-          ) : undefined
+          ) : (
+            <button
+              onClick={() => {
+                setFormNuevoServicio((prev) => ({
+                  ...prev,
+                  ordenVisualizacion: servicios.length + 1,
+                }));
+                setModalNuevoServicioAbierto(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-black shadow-[0_0_16px_rgba(56,189,248,0.25)] transition-all cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Nuevo Servicio Base</span>
+            </button>
+          )
         }
       />
 
@@ -462,14 +543,14 @@ export default function PaginaCatalogoAdmin() {
                         )}
                       </div>
 
-                      {/* Descripción Comercial */}
+                      {/* Descripción Comercial con formato rico */}
                       <div className="mb-4">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-1">
-                          Descripción Comercial (Web)
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-1.5">
+                          Descripción Comercial (Web · Formato Cliente)
                         </span>
-                        <p className="text-xs text-neutral-300 line-clamp-3 leading-relaxed">
-                          {servicio.descripcionComercial}
-                        </p>
+                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 max-h-40 overflow-y-auto text-xs text-neutral-300">
+                          <ContenidoHtmlComercial contenido={servicio.descripcionComercial} />
+                        </div>
                       </div>
 
                       {/* Descripción Formal Presupuesto */}
@@ -929,13 +1010,14 @@ export default function PaginaCatalogoAdmin() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-neutral-300 block mb-1">Descripción Comercial (Web)</label>
-                <textarea
-                  rows={2}
-                  required
-                  value={formularioServicio.descripcionComercial}
-                  onChange={(e) => setFormularioServicio({ ...formularioServicio, descripcionComercial: e.target.value })}
-                  className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none resize-none"
+                <label className="text-xs font-semibold text-neutral-300 block mb-1.5">
+                  Información Comercial para el Cliente (Editor WYSIWYG)
+                </label>
+                <EditorTextoEnriquecidoBasico
+                  valor={formularioServicio.descripcionComercial}
+                  alCambiar={(nuevoHtml) =>
+                    setFormularioServicio({ ...formularioServicio, descripcionComercial: nuevoHtml })
+                  }
                 />
               </div>
 
@@ -1029,6 +1111,40 @@ export default function PaginaCatalogoAdmin() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
+                <label className="inline-flex items-center gap-2 text-xs text-neutral-200 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={formularioServicio.permiteSeccionesExtra}
+                    onChange={(e) =>
+                      setFormularioServicio({
+                        ...formularioServicio,
+                        permiteSeccionesExtra: e.target.checked,
+                      })
+                    }
+                    className="rounded border-white/20 bg-white/5 text-sky-500 focus:ring-sky-500"
+                  />
+                  <span>Permite sumar secciones extra en el cotizador</span>
+                </label>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3">
+                  <label className="text-xs font-semibold text-neutral-300">Orden Visualización</label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={formularioServicio.ordenVisualizacion}
+                    onChange={(e) =>
+                      setFormularioServicio({
+                        ...formularioServicio,
+                        ordenVisualizacion: parseInt(e.target.value, 10) || 1,
+                      })
+                    }
+                    className="w-20 bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-1.5 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10 shrink-0">
                 <button
                   type="button"
@@ -1043,6 +1159,220 @@ export default function PaginaCatalogoAdmin() {
                   className="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-black font-bold shadow-[0_0_15px_rgba(56,189,248,0.3)] disabled:opacity-50 transition-all cursor-pointer"
                 >
                   {guardandoServicio ? "Guardando..." : "Actualizar Servicio"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 6B. MODAL: CREAR NUEVO SERVICIO BASE */}
+      {/* ========================================================================= */}
+      {modalNuevoServicioAbierto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="relative w-full max-w-2xl rounded-2xl bg-[#0D121F] border border-white/10 shadow-2xl p-6 overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
+              <div className="flex items-center gap-2">
+                <Plus className="w-5 h-5 text-sky-400" />
+                <h3 className="text-lg font-bold text-white">Nuevo Servicio Base</h3>
+              </div>
+              <button
+                onClick={() => setModalNuevoServicioAbierto(false)}
+                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={manejarCrearServicioBase} className="space-y-4 mt-4 overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-semibold text-neutral-300 block mb-1">Nombre Comercial</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: Portal Inmobiliario"
+                    value={formNuevoServicio.nombre}
+                    onChange={(e) => setFormNuevoServicio({ ...formNuevoServicio, nombre: e.target.value })}
+                    className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-neutral-300 block mb-1">Clave Única (slug)</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: portal-inmobiliario"
+                    value={formNuevoServicio.clave}
+                    onChange={(e) => setFormNuevoServicio({ ...formNuevoServicio, clave: e.target.value })}
+                    className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-neutral-300 block mb-1.5">
+                  Información Comercial para el Cliente (Editor WYSIWYG)
+                </label>
+                <EditorTextoEnriquecidoBasico
+                  valor={formNuevoServicio.descripcionComercial}
+                  alCambiar={(nuevoHtml) =>
+                    setFormNuevoServicio({ ...formNuevoServicio, descripcionComercial: nuevoHtml })
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-sky-400 flex items-center gap-1.5 mb-1">
+                  <FileText className="w-3.5 h-3.5" />
+                  Descripción para Presupuesto Formal (QuestPDF)
+                </label>
+                <textarea
+                  rows={3}
+                  value={formNuevoServicio.descripcionPresupuesto || ""}
+                  onChange={(e) =>
+                    setFormNuevoServicio({ ...formNuevoServicio, descripcionPresupuesto: e.target.value })
+                  }
+                  placeholder="Detalle contractual en texto plano que se imprimirá en el PDF..."
+                  className="w-full bg-sky-950/20 border border-sky-500/30 focus:border-sky-400 rounded-xl px-3 py-2 text-xs font-mono text-neutral-200 focus:outline-none resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-semibold text-neutral-300 block mb-1">
+                    Precio Base ($ ARS · 0 = A convenir)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={formNuevoServicio.precioBase}
+                    onChange={(e) =>
+                      setFormNuevoServicio({ ...formNuevoServicio, precioBase: parseFloat(e.target.value) || 0 })
+                    }
+                    className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-neutral-300 block mb-1">Días de Entrega Base</label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={formNuevoServicio.diasEntregaBase}
+                    onChange={(e) =>
+                      setFormNuevoServicio({ ...formNuevoServicio, diasEntregaBase: parseInt(e.target.value, 10) || 1 })
+                    }
+                    className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="text-xs font-semibold text-neutral-300 block mb-1">Secciones Base</label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={formNuevoServicio.seccionesIncluidas}
+                    onChange={(e) =>
+                      setFormNuevoServicio({
+                        ...formNuevoServicio,
+                        seccionesIncluidas: parseInt(e.target.value, 10) || 1,
+                      })
+                    }
+                    className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-neutral-300 block mb-1">Precio Sección Extra</label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={formNuevoServicio.precioSeccionExtra}
+                    onChange={(e) =>
+                      setFormNuevoServicio({
+                        ...formNuevoServicio,
+                        precioSeccionExtra: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                    className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-neutral-300 block mb-1">Días por Sección Extra</label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={formNuevoServicio.diasPorSeccionExtra}
+                    onChange={(e) =>
+                      setFormNuevoServicio({
+                        ...formNuevoServicio,
+                        diasPorSeccionExtra: parseInt(e.target.value, 10) || 0,
+                      })
+                    }
+                    className="w-full bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
+                <label className="inline-flex items-center gap-2 text-xs text-neutral-200 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={formNuevoServicio.permiteSeccionesExtra}
+                    onChange={(e) =>
+                      setFormNuevoServicio({
+                        ...formNuevoServicio,
+                        permiteSeccionesExtra: e.target.checked,
+                      })
+                    }
+                    className="rounded border-white/20 bg-white/5 text-sky-500 focus:ring-sky-500"
+                  />
+                  <span>Permite sumar secciones extra en el cotizador</span>
+                </label>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3">
+                  <label className="text-xs font-semibold text-neutral-300">Orden Visualización</label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={formNuevoServicio.ordenVisualizacion}
+                    onChange={(e) =>
+                      setFormNuevoServicio({
+                        ...formNuevoServicio,
+                        ordenVisualizacion: parseInt(e.target.value, 10) || 1,
+                      })
+                    }
+                    className="w-20 bg-white/5 border border-white/15 focus:border-sky-400 rounded-xl px-3 py-1.5 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setModalNuevoServicioAbierto(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/5 transition-all cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardandoNuevoServicio}
+                  className="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-black font-bold shadow-[0_0_15px_rgba(56,189,248,0.3)] disabled:opacity-50 transition-all cursor-pointer"
+                >
+                  {guardandoNuevoServicio ? "Creando..." : "Crear Servicio Base"}
                 </button>
               </div>
             </form>

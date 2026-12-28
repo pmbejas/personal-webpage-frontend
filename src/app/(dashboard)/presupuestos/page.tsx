@@ -48,6 +48,7 @@ import {
 } from "@/services/catalogo.service";
 import { SelectorCliente } from "@/components/clientes/SelectorCliente";
 import { CabeceraPaginaAdmin } from "@/components/layout/CabeceraPaginaAdmin";
+import { extraerTextoPlanoComercial } from "@/utils/formatoComercialHtml";
 import { ClienteSelectorResponse } from "@/types";
 
 // Mapeo amigable de Estados de Presupuesto
@@ -359,7 +360,9 @@ function PresupuestosContenido() {
       precioUnitario: servicioBaseActual.precioBase,
       cantidad: 1,
       diasAdicionales: 0,
-      detalle: servicioBaseActual.descripcionPresupuesto || servicioBaseActual.descripcionComercial,
+      detalle:
+        servicioBaseActual.descripcionPresupuesto ||
+        extraerTextoPlanoComercial(servicioBaseActual.descripcionComercial),
     };
 
     setFormConstructor((prev) => {
@@ -1416,8 +1419,9 @@ function PresupuestosContenido() {
                             )
                           )}
                         </div>
-                        <p className="text-[11px] text-neutral-400">
-                          {servicioBaseActual.descripcionPresupuesto || servicioBaseActual.descripcionComercial}
+                        <p className="text-[11px] text-neutral-400 line-clamp-3">
+                          {servicioBaseActual.descripcionPresupuesto ||
+                            extraerTextoPlanoComercial(servicioBaseActual.descripcionComercial)}
                         </p>
                         <div className="text-xs font-mono font-bold text-emerald-400">
                           {servicioBaseActual.precioBase === 0

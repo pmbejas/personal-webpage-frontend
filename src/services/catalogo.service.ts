@@ -18,6 +18,20 @@ export interface ServicioBaseAdmin {
   fechaActualizacion: string;
 }
 
+export interface CrearServicioBaseDto {
+  clave: string;
+  nombre: string;
+  descripcionComercial: string;
+  descripcionPresupuesto?: string | null;
+  precioBase: number;
+  diasEntregaBase: number;
+  seccionesIncluidas: number;
+  permiteSeccionesExtra: boolean;
+  precioSeccionExtra: number;
+  diasPorSeccionExtra: number;
+  ordenVisualizacion: number;
+}
+
 export interface ActualizarServicioBaseDto {
   nombre: string;
   descripcionComercial: string;
@@ -78,6 +92,11 @@ export const servicioCatalogo = {
   // Servicios Base (Productos)
   obtenerTodosLosServicios: async (): Promise<ServicioBaseAdmin[]> => {
     const respuesta = await api.get<never, ServicioBaseAdmin[]>("/admin/catalogo/servicios");
+    return respuesta;
+  },
+
+  crearServicio: async (peticion: CrearServicioBaseDto): Promise<string> => {
+    const respuesta = await api.post<never, string>("/admin/catalogo/servicios", peticion);
     return respuesta;
   },
 
